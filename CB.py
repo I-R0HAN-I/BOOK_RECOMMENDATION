@@ -9,7 +9,6 @@ matrix = cb["matrix"]
 
 def match_title(name):
     q = name.lower().strip()
-    # filter out any NaN or non-string values before matching
     titles = [t for t in df["title_normalized"].tolist() if isinstance(t, str)]
     m = difflib.get_close_matches(q, titles, n=1, cutoff=0.6)
     return m[0] if m else None
@@ -48,6 +47,6 @@ def content_recommend(book_name, top_n=10, verbose=True):
 
     return results
 
-
+    
 if __name__ == "__main__":
     content_recommend(input("Enter a book name: "))

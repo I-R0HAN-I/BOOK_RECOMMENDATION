@@ -3,7 +3,7 @@ import numpy as np
 import difflib
 import re
 
-cf     = joblib.load(r"D:\LAST_TIME\cf_model.pkl")
+cf     = joblib.load("models\cf_model.pkl")
 titles = cf["titles"]       # plain list now
 knn    = cf["knn"]
 sparse = cf["sparse"]
