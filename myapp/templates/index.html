@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Recommender</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff6b00, #ff8c00);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #fff;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b00, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+            margin-top: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 20px 60px 20px 24px;
+            font-size: 1.1rem;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 16px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #ff6b00;
+            box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.15);
+        }
+
+        .search-input::placeholder {
+            color: #666;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #ff6b00, #ff8c00);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.4);
+        }
+
+        .search-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #333;
+            border-top-color: #ff6b00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        .results-title {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .results-title span {
+            color: #ff6b00;
+        }
+
+        .book-count {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .book-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .book-card:hover {
+            border-color: #ff6b00;
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(255, 107, 0, 0.15);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background: #2a2a2a;
+        }
+
+        .book-cover-placeholder {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            font-size: 0.9rem;
+        }
+
+        .book-cover-placeholder svg {
+            width: 48px;
+            height: 48px;
+            fill: #333;
+        }
+
+        .book-content {
+            padding: 16px;
+        }
+
+        .rank {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #ff6b00, #ff8c00);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .book-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-year {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .score-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b00, #ff8c00);
+            border-radius: 2px;
+            transition: width 0.6s ease;
+        }
+
+        .book-score {
+            color: #ff6b00;
+            font-weight: 600;
+            font-size: 0.8rem;
+            min-width: 45px;
+            text-align: right;
+        }
+
+        .error-message {
+            display: none;
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            color: #ff6b6b;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            fill: #333;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #444;
+            font-size: 0.85rem;
+        }
+
+        footer span {
+            color: #ff6b00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+            </div>
+            <h1>Book Recommender</h1>
+            <p class="subtitle">Discover your next favorite book with AI-powered recommendations</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="Enter a book name to get recommendations..." autocomplete="off">
+            <button class="search-btn" id="searchBtn">
+                <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Finding recommendations...</p>
+        </div>
+
+        <div class="error-message" id="errorMsg"></div>
+
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2 class="results-title">Recommendations for <span id="queryName"></span></h2>
+                <span class="book-count" id="bookCount"></span>
+            </div>
+            <div class="books-grid" id="booksGrid"></div>
+        </section>
+
+        <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/></svg>
+            <p>Enter a book name to discover similar titles</p>
+        </div>
+    </div>
+
+    <footer>
+        Powered by <span>Hybrid Recommender</span> | Collaborative Filtering + Content-Based
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorMsg = document.getElementById('errorMsg');
+        const emptyState = document.getElementById('emptyState');
+        const booksGrid = document.getElementById('booksGrid');
+        const queryName = document.getElementById('queryName');
+        const bookCount = document.getElementById('bookCount');
+
+        async function fetchRecommendations(bookName) {
+            loading.classList.add('active');
+            resultsSection.classList.remove('active');
+            errorMsg.classList.remove('active');
+            emptyState.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/recommend?book=${encodeURIComponent(bookName)}&top_n=10`);
+                const data = await response.json();
+
+                loading.classList.remove('active');
+
+                if (data.error) {
+                    errorMsg.textContent = data.error;
+                    errorMsg.classList.add('active');
+                    return;
+                }
+
+                if (data.recommendations.length === 0) {
+                    errorMsg.textContent = 'No recommendations found. Try a different book name.';
+                    errorMsg.classList.add('active');
+                    return;
+                }
+
+                queryName.textContent = data.query;
+                bookCount.textContent = `${data.recommendations.length} books found`;
+                
+                const maxScore = Math.max(...data.recommendations.map(r => r.score));
+                
+                booksGrid.innerHTML = data.recommendations.map((book, index) => `
+                    <div class="book-card">
+                        ${book.cover_url 
+                            ? `<img src="${book.cover_url}" alt="${book.title}" class="book-cover" onerror="this.outerHTML='<div class=book-cover-placeholder><svg viewBox=\"0 0 24 24\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z\"/></svg></div>'">`
+                            : `<div class="book-cover-placeholder"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/></svg></div>`
+                        }
+                        <div class="book-content">
+                            <div class="rank">${index + 1}</div>
+                            <div class="book-title">${book.title}</div>
+                            <div class="book-author">by ${book.author || 'Unknown'}</div>
+                            ${book.year ? `<div class="book-year">First published: ${book.year}</div>` : ''}
+                            <div class="score-container">
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: ${(book.score / maxScore) * 100}%"></div>
+                                </div>
+                                <div class="book-score">${book.score.toFixed(2)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                resultsSection.classList.add('active');
+            } catch (error) {
+                loading.classList.remove('active');
+                errorMsg.textContent = 'Something went wrong. Please try again.';
+                errorMsg.classList.add('active');
+            }
+        }
+
+        searchBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) fetchRecommendations(query);
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim();
+                if (query) fetchRecommendations(query);
+            }
+        });
+    </script>
+</body>
+</html>
